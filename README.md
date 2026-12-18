@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://gelluithor.github.io/elenvar/">Website</a> ·
+  <a href="https://gelluithor.dev/elenvar/">Website</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#preparing-a-hikvision-nvr">Preparing an NVR</a> ·
   <a href="#running-behind-traefik">Traefik</a> ·
@@ -312,6 +312,14 @@ cd backend && python ../tools/check_backend_i18n.py
 Releases: raise `VERSION`, add an entry to `CHANGELOG.md` and publish a GitHub release with the tag `v<version>`.
 GitHub Actions builds `ghcr.io/<owner>/elenvar` and `elenvar-updater` for amd64 and arm64, tagged `<version>` and
 `latest`.
+
+## Support
+
+Elenvar is free. If it is useful to you, you can support its development with Bitcoin:
+
+```text
+bc1qz9mavyjmezm4ea58qvsqgsz64d0f86x980cx2x
+```
 
 ## License
 
