@@ -113,7 +113,7 @@ async def test_notification(ctx: AuthContext = Depends(require_admin), db: Async
     cfg = await app_settings.get_all(db)
     if not notify.enabled_channels(cfg):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Není zapnutý žádný kanál upozornění.")
-    lang = cfg.get("language", "cs")
+    lang = cfg.get("language", "en")
     errors = await notify.send(
         tr("[Elenvar] Testovací upozornění", lang),
         tr(f"Toto je testovací upozornění odeslané uživatelem {ctx.user.username}.", lang),

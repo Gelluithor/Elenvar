@@ -13,7 +13,7 @@ from contextvars import ContextVar
 from collections.abc import Mapping
 
 LANGUAGES = ("cs", "en")
-DEFAULT_LANGUAGE = "cs"
+DEFAULT_LANGUAGE = "en"
 LANGUAGE_HEADER = "x-elenvar-language"
 
 _current: ContextVar[str] = ContextVar("elenvar_language", default=DEFAULT_LANGUAGE)
@@ -309,17 +309,8 @@ def current_language() -> str:
 
 
 def language_from_headers(headers: Mapping[str, str]) -> str:
-    explicit = headers.get(LANGUAGE_HEADER)
-    if explicit:
-        return normalize(explicit)
-    accept = headers.get("accept-language", "")
-    for item in accept.split(","):
-        code = item.split(";")[0].strip().lower()[:2]
-        if code in ("cs", "sk"):
-            return "cs"
-        if code:
-            return "en"
-    return DEFAULT_LANGUAGE
+    """Jazyk posílá webové rozhraní podle volby uživatele; bez něj platí angličtina, ne jazyk prohlížeče."""
+    return normalize(headers.get(LANGUAGE_HEADER))
 
 
 def tr(text: str | None, language: str | None = None, _depth: int = 0) -> str:

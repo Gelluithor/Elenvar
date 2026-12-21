@@ -106,7 +106,7 @@ an internal Docker network.
 
 - **Updates from the web interface:** Elenvar checks GitHub for new releases, shows the release notes and installs
   the new version after the administrator confirms with a password
-- **Czech and English:** the interface follows the browser language and can be switched at any time
+- **Czech and English:** the interface starts in English and can be switched to Czech at any time
 - **Light and dark theme**, and a layout that works on phones and tablets
 
 ## Quick start

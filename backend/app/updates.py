@@ -98,7 +98,7 @@ async def check(notify_new: bool = True) -> dict[str, Any]:
         await app_settings.set_many(db, values)
         await db.commit()
     if announce:
-        lang = cfg.get("language", "cs")
+        lang = cfg.get("language", "en")
         await notify.send(
             tr(f"[Elenvar] K dispozici je verze {new_version}", lang),
             f"{tr('Nainstalovaná verze', lang)}: {VERSION}\n{tr('Nová verze', lang)}: {new_version}\n"
