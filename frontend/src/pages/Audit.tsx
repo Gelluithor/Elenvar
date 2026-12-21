@@ -10,6 +10,9 @@ const PAGE = 50;
 
 const ACTION_LABELS: Record<string, string> = {
   login_success: N_("Přihlášení"),
+  display_created: N_("Přidána obrazovka"),
+  display_updated: N_("Upravena obrazovka"),
+  display_deleted: N_("Smazána obrazovka"),
   login_failed: N_("Neúspěšné přihlášení"),
   login_locked: N_("Přihlášení k zablokovanému účtu"),
   login_password_ok: N_("Heslo ověřeno"),

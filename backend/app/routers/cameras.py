@@ -90,7 +90,11 @@ async def update_camera(
 
 @router.get("/{camera_id}/snapshot")
 async def snapshot(camera_id: int, _: AuthContext = Depends(require_viewer), db: AsyncSession = Depends(get_db)):
-    cam, nvr = await _camera_with_nvr(db, camera_id)
+    return await snapshot_of(*await _camera_with_nvr(db, camera_id))
+
+
+async def snapshot_of(cam: Camera, nvr: Nvr) -> Response:
+    """Snímek kamery (s krátkou mezipamětí), společný pro uživatele a obrazovky."""
     now = time.monotonic()
     cached = _snapshot_cache.get(cam.id)
     if cached is not None and now - cached[0] < SNAPSHOT_TTL:

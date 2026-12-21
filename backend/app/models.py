@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import datetime
 
 from sqlalchemy import Boolean, ForeignKey, Integer, String, Text, UniqueConstraint
@@ -141,6 +142,30 @@ class Camera(Base):
     @property
     def display_name(self) -> str:
         return self.custom_name or self.name
+
+
+class DisplayToken(Base):
+    """Obrazovka (CARACAL) s přístupem k živému obrazu vybraných kamer."""
+
+    __tablename__ = "display_tokens"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(128))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    prefix: Mapped[str] = mapped_column(String(16), default="")
+    # seznam id kamer v JSON, prázdné = všechny kamery
+    cameras_json: Mapped[str] = mapped_column(Text, default="")
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    last_used_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    last_ip: Mapped[str] = mapped_column(String(64), default="")
+
+    def camera_ids(self) -> list[int] | None:
+        return json.loads(self.cameras_json) if self.cameras_json else None
+
+    def allows(self, camera_id: int) -> bool:
+        ids = self.camera_ids()
+        return ids is None or camera_id in ids
 
 
 class Event(Base):

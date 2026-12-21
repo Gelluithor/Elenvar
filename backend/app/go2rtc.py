@@ -39,6 +39,11 @@ def ws_url(name: str) -> str:
     return f"{base}/api/ws?src={quote(name, safe='')}"
 
 
+def ts_url(name: str) -> str:
+    """Živý obraz jako MPEG-TS přes HTTP, bez převodu (pro obrazovky)."""
+    return f"{settings.go2rtc_url}/api/stream.ts?src={quote(name, safe='')}"
+
+
 async def list_streams() -> dict:
     try:
         resp = await _http().get("/api/streams")
