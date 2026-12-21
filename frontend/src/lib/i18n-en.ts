@@ -566,6 +566,11 @@ export const EN: Record<string, string> = {
   "Na zařízení: {name}": "On the device: {name}",
   "Kamera byla uložena.": "Camera saved.",
   "Připojení k videu": "Video connection",
+  "Jiné přihlášení k videu": "Separate sign-in for video",
+  "Když má živý obraz a záznamy (RTSP) na NVR jiné jméno nebo heslo než správa zařízení.":
+    "When live view and recordings (RTSP) use a different user name or password on the NVR than its administration.",
+  "Uživatel k videu": "Video user name",
+  "Heslo k videu": "Video password",
   "Kompatibilní": "Compatible",
   "Elenvar sám pozná starší firmware, u kterého přímé spojení selže, a použije kompatibilní režim.":
     "Elenvar detects older firmware where the direct connection fails and switches to compatible mode.",

@@ -79,6 +79,8 @@ def nvr_view(nvr: Nvr, cameras: list[Camera], admin: bool) -> dict[str, Any]:
                 "use_https": nvr.use_https,
                 "verify_tls": nvr.verify_tls,
                 "username": nvr.username,
+                "video_username": nvr.video_username,
+                "video_login": bool(nvr.video_username or nvr.video_password_enc),
                 "notes": nvr.notes,
                 "mac_address": nvr.mac_address,
             }

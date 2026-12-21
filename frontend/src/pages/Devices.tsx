@@ -17,6 +17,9 @@ interface FormState {
   verify_tls: boolean;
   username: string;
   password: string;
+  video_login: boolean;
+  video_username: string;
+  video_password: string;
   enabled: boolean;
   transcode: boolean;
   stream_mode: StreamMode;
@@ -32,6 +35,9 @@ const EMPTY: FormState = {
   verify_tls: false,
   username: "admin",
   password: "",
+  video_login: false,
+  video_username: "",
+  video_password: "",
   enabled: true,
   transcode: false,
   stream_mode: "auto",
@@ -58,6 +64,9 @@ export function NvrFormModal({ nvr, onClose, onSaved }: { nvr?: Nvr; onClose: ()
           verify_tls: nvr.verify_tls ?? false,
           username: nvr.username ?? "",
           password: "",
+          video_login: nvr.video_login ?? false,
+          video_username: nvr.video_username ?? "",
+          video_password: "",
           enabled: nvr.enabled,
           transcode: nvr.transcode,
           stream_mode: nvr.stream_mode ?? "auto",
@@ -101,8 +110,15 @@ export function NvrFormModal({ nvr, onClose, onSaved }: { nvr?: Nvr; onClose: ()
     setBusy(true);
     setError(null);
     try {
-      const body: Partial<FormState> = { ...form };
+      const { video_login: ownLogin, ...rest } = form;
+      const body: Partial<FormState> = rest;
       if (editing && !form.password) delete body.password;
+      if (!ownLogin) {
+        body.video_username = "";
+        body.video_password = "";
+      } else if (editing && nvr?.video_login && !form.video_password) {
+        delete body.video_password;
+      }
       const saved = editing
         ? await api<Nvr>(`/api/nvrs/${nvr!.id}`, { method: "PATCH", body })
         : await api<Nvr>("/api/nvrs", { method: "POST", body });
@@ -177,6 +193,36 @@ export function NvrFormModal({ nvr, onClose, onSaved }: { nvr?: Nvr; onClose: ()
           <Switch checked={form.enabled} onChange={(v) => set("enabled", v)} label={t("Monitorovat zařízení")} description={t("Pravidelně kontrolovat stav zařízení a kamer.")} />
           <Switch checked={form.transcode} onChange={(v) => set("transcode", v)} label={t("Převádět video na H.264")} description={t("Pro kamery s H.265, které prohlížeč neumí přehrát. Zatěžuje server.")} />
         </div>
+        <div className="span-2 switches">
+          <Switch
+            checked={form.video_login}
+            onChange={(v) => set("video_login", v)}
+            label={t("Jiné přihlášení k videu")}
+            description={t("Když má živý obraz a záznamy (RTSP) na NVR jiné jméno nebo heslo než správa zařízení.")}
+          />
+        </div>
+        {form.video_login && (
+          <>
+            <div className="field">
+              <label htmlFor="nvr-video-user">{t("Uživatel k videu")}</label>
+              <input id="nvr-video-user" className="input" value={form.video_username} onChange={(e) => set("video_username", e.target.value)} maxLength={128} autoComplete="off" spellCheck={false} placeholder={form.username} />
+            </div>
+            <div className="field">
+              <label htmlFor="nvr-video-pass">{t("Heslo k videu")}</label>
+              <input
+                id="nvr-video-pass"
+                className="input"
+                type="password"
+                value={form.video_password}
+                onChange={(e) => set("video_password", e.target.value)}
+                required={!nvr?.video_login}
+                maxLength={256}
+                autoComplete="new-password"
+                placeholder={nvr?.video_login ? t("Ponechat beze změny") : ""}
+              />
+            </div>
+          </>
+        )}
         <div className="field span-2">
           <span className="field-label">{t("Připojení k videu")}</span>
           <Segmented<StreamMode>

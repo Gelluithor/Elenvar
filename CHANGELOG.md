@@ -2,6 +2,18 @@
 
 All notable changes to Elenvar are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] – 2026-12-21
+
+### Added
+- *Separate sign-in for video* on a device: live view and recordings (RTSP) can use a different user name or password
+  than the administration of the NVR (ISAPI). It is off by default, the password is stored encrypted like the main one
+  and is never sent back to the browser.
+- *Test video* says whether to check the separate video sign-in, or that one can be set.
+
+### Security
+- Updated dependencies with known vulnerabilities: Starlette 0.41 → 1.11 (several published advisories) with
+  FastAPI 0.161, cryptography 50, React Router 6.30 and Vite 6.
+
 ## [1.2.0] – 2026-11-02
 
 ### Added

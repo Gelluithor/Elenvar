@@ -10,7 +10,7 @@ import time
 from .config import settings
 from .hikvision import Connection
 from .models import Nvr
-from .nvr_service import connection_for
+from .nvr_service import video_connection_for
 from .rtsp_probe import ProbeResult, probe
 
 log = logging.getLogger("elenvar.video")
@@ -68,7 +68,7 @@ async def uses_ffmpeg(nvr: Nvr, conn: Connection, path: str) -> bool:
 
 
 async def source_for(nvr: Nvr, path: str, *, playback: bool = False) -> str:
-    conn = connection_for(nvr)
+    conn = video_connection_for(nvr)
     url = conn.rtsp_url(path)
     if nvr.transcode:
         return f"ffmpeg:{url}#video=h264"

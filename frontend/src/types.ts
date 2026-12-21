@@ -63,6 +63,8 @@ export interface Nvr {
   use_https?: boolean;
   verify_tls?: boolean;
   username?: string;
+  video_username?: string;
+  video_login?: boolean;
   notes?: string;
   mac_address?: string;
   cameras?: Camera[];

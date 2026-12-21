@@ -203,6 +203,8 @@ Data live in the volume `elenvar-data`: the SQLite database and the encryption k
    RTSP sign-in in a way the direct connection can't use – previews and downloads work, but live view and playback
    report a wrong user name or password. With *Video connection* left on *Automatic*, Elenvar detects this and reads
    the video through FFmpeg; *Devices → device → Test video* shows what the device offers.
+   If video on the NVR has a different user name or password than its administration, turn on *Separate sign-in for
+   video* when editing the device; everything else keeps using the main account.
 4. **H.264 substream:** browsers reliably play H.264. H.265 works in Chrome, Edge and Safari only with hardware
    support and not at all in Firefox. Set the substream to H.264 – directly in Elenvar under
    *Devices → device → Stream* – or turn on *Convert video to H.264* for the device (uses server CPU).

@@ -79,6 +79,9 @@ class Nvr(Base):
     verify_tls: Mapped[bool] = mapped_column(Boolean, default=False)
     username: Mapped[str] = mapped_column(String(128))
     password_enc: Mapped[str] = mapped_column(Text)
+    # volitelné vlastní přihlášení k videu (RTSP); prázdné = stejné jako ke správě zařízení
+    video_username: Mapped[str] = mapped_column(String(128), default="")
+    video_password_enc: Mapped[str | None] = mapped_column(Text, nullable=True)
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     transcode: Mapped[bool] = mapped_column(Boolean, default=False)
     # auto | direct | compat – jak go2rtc čte RTSP (compat = přes FFmpeg, pro starší firmware)

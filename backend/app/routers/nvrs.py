@@ -28,7 +28,7 @@ from ..hikvision import (
 )
 from ..models import Camera, Nvr
 from ..monitor import monitor
-from ..nvr_service import client_for, connection_for
+from ..nvr_service import client_for, video_connection_for
 from ..rtsp_probe import probe
 from ..ratelimit import test_connection_limiter
 from ..security import decrypt, encrypt
@@ -37,7 +37,7 @@ from ..views import camera_view, nvr_view
 router = APIRouter(prefix="/api/nvrs", tags=["nvrs"])
 
 _HOSTNAME_RE = re.compile(r"^(?=.{1,253}$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$")
-CONNECTION_FIELDS = {"host", "http_port", "rtsp_port", "use_https", "verify_tls", "username", "password"}
+CONNECTION_FIELDS = {"host", "http_port", "rtsp_port", "use_https", "verify_tls", "username", "password", "video_username"}
 # Změna těchto polí vyžaduje nové spojení na video (go2rtc streamy se zahodí).
 VIDEO_FIELDS = CONNECTION_FIELDS | {"transcode", "stream_mode"}
 StreamMode = Literal["auto", "direct", "compat"]
@@ -78,6 +78,9 @@ class NvrBase(BaseModel):
 
 class NvrCreate(NvrBase):
     password: str = Field(min_length=1, max_length=256)
+    # vlastní přihlášení k videu (RTSP); prázdné = stejné jako ke správě zařízení
+    video_username: str = Field(default="", max_length=128)
+    video_password: str = Field(default="", max_length=256)
 
 
 class NvrUpdate(BaseModel):
@@ -89,6 +92,9 @@ class NvrUpdate(BaseModel):
     verify_tls: bool | None = None
     username: str | None = Field(default=None, min_length=1, max_length=128)
     password: str | None = Field(default=None, min_length=1, max_length=256)
+    video_username: str | None = Field(default=None, max_length=128)
+    # vynechané = beze změny, prázdný řetězec = zrušit vlastní heslo k videu
+    video_password: str | None = Field(default=None, max_length=256)
     enabled: bool | None = None
     transcode: bool | None = None
     stream_mode: StreamMode | None = None
@@ -166,8 +172,13 @@ async def create_nvr(
     db: AsyncSession = Depends(get_db),
 ):
     data = body.model_dump()
-    password = data.pop("password")
-    nvr = Nvr(**data, password_enc=encrypt(password), status="unknown")
+    password, video_password = data.pop("password"), data.pop("video_password")
+    nvr = Nvr(
+        **data,
+        password_enc=encrypt(password),
+        video_password_enc=encrypt(video_password) if video_password else None,
+        status="unknown",
+    )
     db.add(nvr)
     await db.flush()
     add_audit(db, request, "nvr_created", f"Přidáno zařízení {nvr.name} ({nvr.host})", user=ctx.user)
@@ -232,7 +243,7 @@ async def update_nvr(
 ):
     nvr = await _get_nvr(db, nvr_id)
     changes = body.model_dump(exclude_unset=True)
-    for key in ("name", "host", "http_port", "rtsp_port", "use_https", "verify_tls", "username", "enabled", "transcode", "stream_mode", "notes"):
+    for key in ("name", "host", "http_port", "rtsp_port", "use_https", "verify_tls", "username", "video_username", "enabled", "transcode", "stream_mode", "notes"):
         if key in changes and changes[key] is None:
             changes.pop(key)
     connection_changed = False
@@ -240,6 +251,11 @@ async def update_nvr(
         if key == "password":
             if value:
                 nvr.password_enc = encrypt(value)
+                connection_changed = True
+            continue
+        if key == "video_password":
+            if value is not None and (value or nvr.video_password_enc):
+                nvr.video_password_enc = encrypt(value) if value else None
                 connection_changed = True
             continue
         if getattr(nvr, key) != value:
@@ -251,7 +267,10 @@ async def update_nvr(
         nvr.status_message = ""
         monitor.forget_nvr(nvr.id)
         video.forget(nvr.id)
-    changed_names = ", ".join(k for k in changes if k != "password") + (", heslo" if changes.get("password") else "")
+    names = [k for k in changes if k not in ("password", "video_password")]
+    names += ["heslo"] if changes.get("password") else []
+    names += ["heslo k videu"] if "video_password" in changes else []
+    changed_names = ", ".join(names)
     add_audit(db, request, "nvr_updated", f"Upraveno zařízení {nvr.name}: {changed_names}", user=ctx.user)
     await db.commit()
     if connection_changed:
@@ -303,7 +322,7 @@ async def video_test(
     if cam is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Zařízení zatím nehlásí žádné kamery.")
     try:
-        conn = connection_for(nvr)
+        conn = video_connection_for(nvr)
     except RuntimeError as exc:
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Heslo zařízení nelze dešifrovat.") from exc
     path = live_rtsp_path(cam.channel, "sub")
@@ -321,6 +340,10 @@ async def video_test(
                 "Zařízení odmítá přihlášení k videu. Ověřte, že má účet na NVR oprávnění pro vzdálené živé "
                 "zobrazení a přehrávání, a že port RTSP patří tomuto zařízení."
             )
+            if nvr.video_username or nvr.video_password_enc:
+                advice.append("Zařízení má v Elenvaru vlastní přihlášení k videu. Zkontrolujte jeho jméno a heslo.")
+            else:
+                advice.append("Pokud má video na NVR jiné heslo než správa zařízení, zadejte ho v úpravě zařízení.")
         elif result.compat_status == 404:
             advice.append(f"Stream {path} na zařízení neexistuje.")
         else:

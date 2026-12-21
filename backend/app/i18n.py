@@ -121,6 +121,10 @@ CATALOG: dict[str, str] = {
         "RTSP port {port} is not reachable. Check the RTSP port in the device settings and in Elenvar.",
     "Zařízení odmítá přihlášení k videu. Ověřte, že má účet na NVR oprávnění pro vzdálené živé zobrazení a přehrávání, a že port RTSP patří tomuto zařízení.":
         "The device rejects the video sign-in. Make sure the account on the NVR has remote live view and playback permissions, and that the RTSP port belongs to this device.",
+    "Zařízení má v Elenvaru vlastní přihlášení k videu. Zkontrolujte jeho jméno a heslo.":
+        "This device has a separate video sign-in in Elenvar. Check its user name and password.",
+    "Pokud má video na NVR jiné heslo než správa zařízení, zadejte ho v úpravě zařízení.":
+        "If video on the NVR uses a different password than its administration, enter it when editing the device.",
     "Stream {path} na zařízení neexistuje.": "Stream {path} does not exist on the device.",
     "Zařízení na RTSP neodpovídá správně (kód {code}).": "The device does not respond correctly over RTSP (code {code}).",
     "Firmware zařízení používá přihlášení, které přímé spojení nezvládá. Přepněte připojení videa na „Automaticky“ nebo „Kompatibilní“.":
