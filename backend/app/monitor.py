@@ -322,7 +322,7 @@ class Monitor:
             return
         if not notify.enabled_channels(cfg):
             return
-        lang = cfg.get("language", "cs")
+        lang = cfg.get("language", "en")
         ts = utcnow().astimezone().strftime("%d.%m.%Y %H:%M:%S")
         severity_text = tr({"critical": "kritické", "warning": "varování"}.get(severity, "informace"), lang)
         text = tr(message, lang)

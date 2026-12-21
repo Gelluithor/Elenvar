@@ -2,6 +2,13 @@
 
 All notable changes to Elenvar are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] – 2026-12-21
+
+### Changed
+- English is the default language of the web interface, the API and notifications, also in a Czech browser. A language
+  chosen before stays; Czech is one click away in the sidebar and on the sign-in screen, the language of e-mails and
+  webhooks is under *Settings*.
+
 ## [1.3.0] – 2026-12-21
 
 ### Added

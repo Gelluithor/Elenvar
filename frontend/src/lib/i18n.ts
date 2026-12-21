@@ -19,8 +19,7 @@ function detect(): Lang {
   } catch {
     /* localStorage nemusí být dostupné */
   }
-  const preferred = (navigator.languages?.[0] ?? navigator.language ?? "").toLowerCase();
-  return preferred.startsWith("cs") || preferred.startsWith("sk") ? "cs" : "en";
+  return "en";
 }
 
 let current: Lang = detect();

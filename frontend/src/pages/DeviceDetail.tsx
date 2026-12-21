@@ -20,7 +20,7 @@ import { api, errorMessage } from "../lib/api";
 import { formatBytesMb, formatDateTime, formatRelative, hasRole } from "../lib/format";
 import type { Camera, Nvr, Rotation, StreamMode, StreamSettings, VideoTest } from "../types";
 import { NvrFormModal } from "./Devices";
-import { N_, t } from "../lib/i18n";
+import { locale, N_, t } from "../lib/i18n";
 
 const HEALTHY = new Set(["ok", "idle", "standby", "sleeping", "sleep"]);
 
@@ -238,7 +238,7 @@ function VideoPanel({ nvr }: { nvr: Nvr }) {
 function fpsLabel(value: string | number): string {
   const n = Number(value);
   if (n === 0) return t("Plná snímková frekvence");
-  return `${(n / 100).toLocaleString("cs-CZ")} fps`;
+  return `${(n / 100).toLocaleString(locale())} fps`;
 }
 
 function StreamSettingsModal({ nvrId, camera, onClose }: { nvrId: number; camera: Camera; onClose: () => void }) {
