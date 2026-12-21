@@ -72,8 +72,8 @@ def main() -> None:
         if legacy
         else {
             "listen": ":554",
-            "username": os.environ.get("MOCK_USER", "admin"),
-            "password": os.environ.get("MOCK_PASSWORD", "p@ss:w/rd"),
+            "username": os.environ.get("MOCK_RTSP_USER") or os.environ.get("MOCK_USER", "admin"),
+            "password": os.environ.get("MOCK_RTSP_PASSWORD") or os.environ.get("MOCK_PASSWORD", "p@ss:w/rd"),
         }
     )
     config = {

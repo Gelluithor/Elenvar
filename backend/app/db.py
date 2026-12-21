@@ -69,7 +69,11 @@ async def get_db() -> AsyncIterator[AsyncSession]:
 
 # Sloupce přidané po verzi 1.0 – create_all nemění existující tabulky.
 _ADDED_COLUMNS = {
-    "nvrs": {"stream_mode": "VARCHAR(16) NOT NULL DEFAULT 'auto'"},
+    "nvrs": {
+        "stream_mode": "VARCHAR(16) NOT NULL DEFAULT 'auto'",
+        "video_username": "VARCHAR(128) NOT NULL DEFAULT ''",
+        "video_password_enc": "TEXT",
+    },
     "cameras": {
         "custom_name": "VARCHAR(128) NOT NULL DEFAULT ''",
         "rotation": "INTEGER NOT NULL DEFAULT 0",

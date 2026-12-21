@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from typing import Any
 
 from .hikvision import CAMERA_DEVICE_TYPES, HEALTHY_HDD_STATES, Connection, HikvisionClient
@@ -19,6 +20,18 @@ def connection_for(nvr: Nvr) -> Connection:
         verify_tls=nvr.verify_tls,
         username=nvr.username,
         password=decrypt(nvr.password_enc),
+    )
+
+
+def video_connection_for(nvr: Nvr) -> Connection:
+    """Připojení k videu (RTSP): vlastní jméno a heslo, pokud je zařízení má; co chybí, platí ze správy zařízení."""
+    conn = connection_for(nvr)
+    if not nvr.video_username and not nvr.video_password_enc:
+        return conn
+    return replace(
+        conn,
+        username=nvr.video_username or conn.username,
+        password=decrypt(nvr.video_password_enc) if nvr.video_password_enc else conn.password,
     )
 
 
