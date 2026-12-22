@@ -48,5 +48,7 @@ class SlidingWindowLimiter:
 # Pokusy o přihlášení / ověření 2FA z jedné IP adresy.
 login_ip_limiter = SlidingWindowLimiter(limit=20, window_seconds=15 * 60)
 mfa_ip_limiter = SlidingWindowLimiter(limit=20, window_seconds=15 * 60)
+# Neplatné tokeny obrazovek z jedné IP adresy.
+display_ip_limiter = SlidingWindowLimiter(limit=30, window_seconds=5 * 60)
 # Ochrana NVR před zahlcením (snímky, testy připojení).
 test_connection_limiter = SlidingWindowLimiter(limit=10, window_seconds=60)

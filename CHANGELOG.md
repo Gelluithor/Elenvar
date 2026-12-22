@@ -2,6 +2,16 @@
 
 All notable changes to Elenvar are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] – 2026-12-22
+
+### Added
+- **Displays**: the live picture of chosen cameras on TVs with [CARACAL](https://gelluithor.dev/caracal/) 5.1 or CARACAL
+  Fleet. Choose the cameras, copy one code and paste it there. The TV never gets the password of the NVR and does not
+  have to reach it over the network; the access can be changed, turned off or deleted at any time, also in the middle of
+  playing. Other players work too: the address of a camera with the token as the password (see the README).
+- The webhook of alerts carries the severity (`level`), so [CARACAL](https://gelluithor.dev/caracal/) shows an outage on
+  the screen in the right colour.
+
 ## [1.3.1] – 2026-12-21
 
 ### Changed

@@ -68,6 +68,10 @@ an internal Docker network.
   live view, recordings and previews
 - **Reconnects by itself** after a camera or network outage
 
+- **Cameras on a TV:** the live picture of chosen cameras on screens with
+  [CARACAL](https://gelluithor.dev/caracal/), connected with one code and without the password of the NVR
+  ([how](#cameras-on-a-tv))
+
 ### Find what happened
 
 - **Recordings timeline:** a day per camera with continuous recording and events (motion, alarms) told apart
@@ -224,6 +228,27 @@ camera state can't be read reliably over ISAPI, so only device availability and 
 Users who forget their phone can sign in with a recovery code; an administrator can also reset their 2FA under
 *Users*. The last active administrator can't be removed or demoted.
 
+## Cameras on a TV
+
+[CARACAL](https://gelluithor.dev/caracal/) turns a TV into a managed screen. To put cameras from Elenvar on it:
+
+1. In Elenvar open **Displays → Add display**, name the screen and choose its cameras.
+2. Copy the connection code. It is shown once; the address in it must be the one the screen can reach.
+3. In CARACAL 5.1 open **Playlist → Add → Cameras from Elenvar** and paste the code. In CARACAL Fleet 5.1 it is
+   **Add → Camera → Cameras from Elenvar**. Then pick the cameras by their pictures, all in a grid or one after another.
+
+The screen gets the live picture of those cameras and nothing else: no recordings, no settings, no password or address
+of an NVR, which can stay in a network the screen does not reach. Change the cameras, turn the access off or delete it
+at any time; a playing picture ends within 15 seconds.
+
+Outages can come to the same screen: create a token in CARACAL under *Notifications* and set the webhook in *Settings* to
+`http://<caracal>:8080/api/notify/v1?token=<token>`.
+
+Other players work as well. `GET /api/display/v1/cameras` with `Authorization: Bearer <token>` (or the token as the
+password of Basic authentication, any user name) lists the cameras, `/api/display/v1/cameras/<id>/stream.ts` plays one as
+MPEG-TS (`?quality=main` for the main stream) and `/api/display/v1/cameras/<id>/snapshot` returns a picture. The token is
+the second part of the code: the part after `elenvar1.` is Base64url of `{"u": address, "t": token}`.
+
 ## Updates
 
 Every 6 hours, or when you click *Check*, Elenvar looks for a new release on GitHub. A new version shows up as an
@@ -260,6 +285,8 @@ To move Elenvar to another server, restore the archive into the volume there bef
   response time doesn't reveal which accounts exist.
 - NVR and SMTP passwords are encrypted (Fernet) and never sent to the browser; viewers and operators don't even
   see device addresses.
+- The access of a display is stored as a hash, opens only the live picture of its cameras, is checked again while it
+  plays, and wrong tokens are rate limited per address.
 - Content-Security-Policy without inline scripts, HSTS, `X-Frame-Options: DENY`, `nosniff`, `no-referrer`, no
   caching of API responses, no public OpenAPI.
 - The app runs as an unprivileged user; all containers drop capabilities and use `no-new-privileges`; the app and

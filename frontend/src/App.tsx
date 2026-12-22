@@ -10,6 +10,7 @@ import { AuditPage } from "./pages/Audit";
 import { DashboardPage } from "./pages/Dashboard";
 import { DeviceDetailPage } from "./pages/DeviceDetail";
 import { DevicesPage } from "./pages/Devices";
+import { DisplaysPage } from "./pages/Displays";
 import { LivePage } from "./pages/Live";
 import { ForcePasswordChange, LoginPage } from "./pages/Login";
 import { MonitoringPage } from "./pages/Monitoring";
@@ -45,6 +46,7 @@ function Shell() {
         <Route path="/monitoring" element={<MonitoringPage />} />
         <Route path="/devices" element={<DevicesPage />} />
         <Route path="/devices/:id" element={<DeviceDetailPage />} />
+        <Route path="/displays" element={<RequireRole role="admin"><DisplaysPage /></RequireRole>} />
         <Route path="/users" element={<RequireRole role="admin"><UsersPage /></RequireRole>} />
         <Route path="/audit" element={<RequireRole role="admin"><AuditPage /></RequireRole>} />
         <Route path="/settings" element={<RequireRole role="admin"><SettingsPage /></RequireRole>} />

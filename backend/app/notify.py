@@ -55,6 +55,8 @@ def _send_email_sync(cfg: dict[str, Any], password: str, subject: str, body: str
 async def _send_webhook(url: str, subject: str, body: str, payload: dict[str, Any]) -> None:
     text = f"{subject}\n{body}"
     data = {"text": text, "content": text[:1900], "title": subject, "message": body, "event": payload}
+    if payload.get("severity"):
+        data["level"] = payload["severity"]  # CARACAL podle ní upozornění na obrazovce obarví
     async with httpx.AsyncClient(timeout=httpx.Timeout(10.0, connect=5.0), follow_redirects=False) as client:
         resp = await client.post(url, json=data)
         if resp.status_code >= 400:

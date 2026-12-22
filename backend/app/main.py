@@ -36,7 +36,7 @@ from .hikvision import close_clients  # noqa: E402
 from .i18n import language_from_headers, set_language, tr  # noqa: E402
 from .models import User  # noqa: E402
 from .monitor import monitor  # noqa: E402
-from .routers import admin, auth, cameras, events, nvrs, playback, system, users  # noqa: E402
+from .routers import admin, auth, cameras, displays, events, nvrs, playback, system, users  # noqa: E402
 from .version import VERSION  # noqa: E402
 from .security import hash_password, password_problem  # noqa: E402
 
@@ -142,7 +142,7 @@ class SecurityMiddleware:
 app = FastAPI(title="Elenvar", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(SecurityMiddleware)
 
-for module in (auth, users, nvrs, cameras, playback, events, admin, system):
+for module in (auth, users, nvrs, cameras, displays, playback, events, admin, system):
     app.include_router(module.router)
 
 

@@ -213,3 +213,19 @@ export interface StreamSettings {
   ranges: Record<string, [number, number]>;
   resolutions: [number, number][];
 }
+
+/** Obrazovka (CARACAL) s přístupem k živému obrazu vybraných kamer. */
+export interface Display {
+  id: number;
+  name: string;
+  prefix: string;
+  /** null = všechny kamery */
+  camera_ids: number[] | null;
+  enabled: boolean;
+  created_at: string;
+  last_used_at: string | null;
+  last_ip: string;
+  streams: number;
+  /** jen v odpovědi na vytvoření */
+  token?: string;
+}
