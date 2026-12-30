@@ -2,6 +2,12 @@
 
 All notable changes to Elenvar are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+- The web interface uses React Router 7, which fixes CVE-2026-53666, CVE-2026-53669, CVE-2026-139997 and
+  CVE-2026-139998 of version 6.
+
 ## [1.4.0] – 2026-12-22
 
 ### Added
